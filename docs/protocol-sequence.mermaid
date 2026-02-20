@@ -1,0 +1,26 @@
+sequenceDiagram
+    participant S as Sender
+    participant R as Receiver
+
+    Note over S,R: Handshake Phase
+    S->>R: INIT (sessionId, fileSize, chunkSize, totalChunks, fileHash)
+    R->>S: INIT_ACK (sessionId, receiverWindowSize)
+
+    Note over S,R: Data Transfer Phase
+    loop For each chunk in window
+        S->>R: DATA (sessionId, seqNum, payload, chunkHash)
+    end
+
+    Note over S,R: Selective ACK Phase
+    S->>R: ACK_BITMAP_REQUEST (sessionId, fromSeq, toSeq)
+    R->>S: ACK_BITMAP_RESPONSE (sessionId, fromSeq, bitmap)
+
+    Note over S,R: Retransmission (if needed)
+    loop For each missing chunk from bitmap
+        S->>R: DATA (retransmit missing seqNum)
+    end
+
+    Note over S,R: Completion Phase
+    R->>S: ALL_BUT_LAST_ACK (sessionId, lastMissingSeq)
+    S->>R: FINAL_DATA (sessionId, seqNum, payload, chunkHash)
+    R->>S: TRANSFER_COMPLETE (sessionId, integrityVerified)

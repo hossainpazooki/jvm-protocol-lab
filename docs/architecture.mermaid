@@ -1,0 +1,41 @@
+graph TB
+    subgraph "protocol-core"
+        MSG[Sealed Message Types]
+        CODEC[Netty Codec]
+        HANDLER[Pipeline Handlers]
+        CONG[Congestion Strategies]
+        RTT[RTT Estimator]
+    end
+
+    subgraph "Applications"
+        SENDER[Sender CLI]
+        RECEIVER[Receiver CLI]
+    end
+
+    subgraph "Experiment Platform"
+        API[Spring Boot REST API]
+        DB[(PostgreSQL)]
+        RUNNER[Experiment Runner]
+    end
+
+    subgraph "Tooling"
+        CLI[Experiment CLI]
+        BENCH[JMH Benchmarks]
+        DASH[React Dashboard]
+    end
+
+    SENDER --> MSG
+    SENDER --> CODEC
+    SENDER --> HANDLER
+    SENDER --> CONG
+    RECEIVER --> MSG
+    RECEIVER --> CODEC
+    RECEIVER --> HANDLER
+    API --> RUNNER
+    RUNNER --> MSG
+    RUNNER --> CONG
+    API --> DB
+    CLI --> API
+    DASH --> API
+    BENCH --> CONG
+    BENCH --> CODEC
